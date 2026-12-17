@@ -18,32 +18,29 @@ export const getCrossPointOfLine = (a: Point, b: Point, c: Point, d: Point) => {
     return false
   }
   // 线段所在直线的交点坐标 (x , y)
-  const x =
+  let x =
     ((b.x - a.x) * (d.x - c.x) * (c.y - a.y) +
       (b.y - a.y) * (d.x - c.x) * a.x -
       (d.y - c.y) * (b.x - a.x) * c.x) /
     denominator
-  const y =
+  let y =
     -(
       (b.y - a.y) * (d.y - c.y) * (c.x - a.x) +
       (b.x - a.x) * (d.y - c.y) * a.y -
       (d.x - c.x) * (b.y - a.y) * c.y
     ) / denominator
 
+  // 水平或垂直线段的交点坐标直接采用原线段坐标，避免舍入误差破坏正交关系
+  if (a.y === b.y) y = a.y
+  if (c.y === d.y) y = c.y
+  if (a.x === b.x) x = a.x
+  if (c.x === d.x) x = c.x
+
   /** 2 判断交点是否在两条线段上 * */
-  if (
-    // 交点在线段1上
-    (x - a.x) * (x - b.x) <= 0 &&
-    (y - a.y) * (y - b.y) <= 0 &&
-    // 且交点也在线段2上
-    (x - c.x) * (x - d.x) <= 0 &&
-    (y - c.y) * (y - d.y) <= 0
-  ) {
-    // 返回交点p
-    return {
-      x,
-      y,
-    }
+  const crossPoint = { x, y }
+  // 使用带坐标尺度容差的线段判断，避免浮点舍入把落在端点上的有效交点排除
+  if (isInSegment(crossPoint, a, b) && isInSegment(crossPoint, c, d)) {
+    return crossPoint
   }
   // 否则不相交
   return false
@@ -53,7 +50,7 @@ export const getCrossPointOfLine = (a: Point, b: Point, c: Point, d: Point) => {
 入参点：point, 线段起终点，start,end,
 返回值： 在线段中true，否则false
 */
-export const isInSegment = (point: Point, start: Point, end: Point) => {
+export function isInSegment(point: Point, start: Point, end: Point) {
   const { x, y } = point
   const { x: startX, y: startY } = start
   const { x: endX, y: endY } = end

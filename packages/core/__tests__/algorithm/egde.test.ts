@@ -131,6 +131,25 @@ describe('algorithm/edge', () => {
     expect(isInSegment(point, start, end)).toBeTruthy()
   })
 
+  test('segment intersection stays valid when the computed point rounds just outside an endpoint', () => {
+    const horizontalStart = { x: 251, y: 229.6923076923078 }
+    const horizontalEnd = { x: 350, y: 229.6923076923078 }
+    const verticalStart = { x: 320, y: 300 }
+    const verticalEnd = { x: 320, y: 200 }
+
+    const point = getCrossPointOfLine(
+      horizontalStart,
+      horizontalEnd,
+      verticalStart,
+      verticalEnd,
+    )
+
+    expect(point).toBeTruthy()
+    if (!point) return
+    expect(point.x).toBeCloseTo(320)
+    expect(point.y).toBeCloseTo(229.6923076923078)
+  })
+
   test('in segment on vertical and horizontal segments', () => {
     expect(
       isInSegment({ x: 10, y: 5 }, { x: 10, y: 0 }, { x: 10, y: 10 }),

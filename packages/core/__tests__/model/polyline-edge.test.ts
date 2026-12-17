@@ -120,6 +120,62 @@ describe('PolylineEdgeModel fractional-coordinate intersections', () => {
   )
 })
 
+describe('PolylineEdgeModel zoomed slow drag intersections', () => {
+  test('keeps the arrow outside the diamond when a zoomed drag enters its bounding box', () => {
+    const lf = createLogicFlow()
+    lf.zoom(true)
+
+    lf.render({
+      nodes: [
+        { id: 'circle', type: 'circle', x: 350, y: 100 },
+        { id: 'diamond', type: 'diamond', x: 350, y: 250 },
+      ],
+      edges: [
+        {
+          id: 'circle-diamond-edge',
+          type: 'polyline',
+          sourceNodeId: 'circle',
+          targetNodeId: 'diamond',
+          sourceAnchorId: 'circle_2',
+          targetAnchorId: 'diamond_0',
+          startPoint: { x: 300, y: 100 },
+          endPoint: { x: 350, y: 300 },
+          pointsList: [
+            { x: 300, y: 100 },
+            { x: 251, y: 100 },
+            { x: 251, y: 347 },
+            { x: 350, y: 347 },
+            { x: 350, y: 300 },
+          ],
+        },
+      ],
+    })
+
+    const edge = lf.getEdgeModelById('circle-diamond-edge') as PolylineEdgeModel
+    edge.dragAppendStart()
+    edge.dragAppend(
+      {
+        start: { x: 251, y: 347 },
+        end: { x: 350, y: 347 },
+        startIndex: 2,
+        endIndex: 3,
+        direction: SegmentDirection.HORIZONTAL,
+        draggable: true,
+      },
+      { x: 0, y: 229.6923076923078 - 347 },
+    )
+    edge.dragAppendEnd()
+
+    expect(edge.endPoint.x).toBeCloseTo(332.1846153846154)
+    expect(edge.endPoint.y).toBeCloseTo(229.6923076923078)
+    // 端点落在菱形的左上斜边上，而不是被留在底部锚点
+    expect(
+      Math.abs(edge.endPoint.x - 350) / 30 +
+        Math.abs(edge.endPoint.y - 250) / 50,
+    ).toBeCloseTo(1)
+  })
+})
+
 describe('PolylineEdgeModel rounded rectangle intersections', () => {
   test('keeps the endpoint finite when the terminal segment enters a straight-side region', () => {
     const lf = createLogicFlow()
