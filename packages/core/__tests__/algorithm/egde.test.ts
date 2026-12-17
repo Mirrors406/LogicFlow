@@ -110,7 +110,44 @@ describe('algorithm/edge', () => {
     expect(isInSegment(point, line2[0], line2[1])).toBeTruthy()
     expect(isInSegment(point, line2[1], line2[0])).toBeTruthy()
   })
+  test('in segment with floating-point intersection on a sloped edge', () => {
+    const start = { x: 350, y: 200 }
+    const end = { x: 380, y: 250 }
+    const k = (end.y - start.y) / (end.x - start.x)
+    const m = (start.x * end.y - end.x * start.y) / (start.x - end.x)
+    const point = { x: 360, y: k * 360 + m }
+
+    expect(isInSegment(point, start, end)).toBeTruthy()
+  })
+
+  test('in segment on vertical and horizontal segments', () => {
+    expect(
+      isInSegment({ x: 10, y: 5 }, { x: 10, y: 0 }, { x: 10, y: 10 }),
+    ).toBeTruthy()
+    expect(
+      isInSegment({ x: 5, y: 10 }, { x: 0, y: 10 }, { x: 10, y: 10 }),
+    ).toBeTruthy()
+  })
+
   // not in segment
+  test('not in segment even when its projection is inside the bounding box', () => {
+    const point = {
+      x: 0,
+      y: 0.01,
+    }
+    const line = [
+      {
+        x: -10,
+        y: -10,
+      },
+      {
+        x: 10,
+        y: 10,
+      },
+    ]
+    expect(isInSegment(point, line[0], line[1])).toBeFalsy()
+  })
+
   test('not in segment', () => {
     const point = {
       x: 10,

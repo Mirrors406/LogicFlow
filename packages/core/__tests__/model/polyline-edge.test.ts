@@ -10,6 +10,57 @@ const createLogicFlow = () => {
   })
 }
 
+describe('PolylineEdgeModel polygon intersections while dragging', () => {
+  test.each([10, -10])(
+    'keeps the endpoint on the first outer edge of a diamond when dragging horizontally by %s',
+    (deltaX) => {
+      const lf = createLogicFlow()
+      lf.render({
+        nodes: [
+          { id: 'circle', type: 'circle', x: 350, y: 100 },
+          { id: 'diamond', type: 'diamond', x: 350, y: 250 },
+        ],
+        edges: [
+          {
+            id: 'circle-diamond-edge',
+            type: 'polyline',
+            sourceNodeId: 'circle',
+            targetNodeId: 'diamond',
+            sourceAnchorId: 'circle_2',
+            targetAnchorId: 'diamond_0',
+            startPoint: { x: 350, y: 150 },
+            endPoint: { x: 350, y: 200 },
+            pointsList: [
+              { x: 350, y: 150 },
+              { x: 350, y: 200 },
+            ],
+          },
+        ],
+      })
+
+      const edge = lf.getEdgeModelById(
+        'circle-diamond-edge',
+      ) as PolylineEdgeModel
+      edge.dragAppendStart()
+      edge.dragAppend(
+        {
+          start: { x: 350, y: 150 },
+          end: { x: 350, y: 200 },
+          startIndex: 0,
+          endIndex: 1,
+          direction: SegmentDirection.VERTICAL,
+          draggable: true,
+        },
+        { x: deltaX, y: 0 },
+      )
+      edge.dragAppendEnd()
+
+      expect(edge.endPoint.x).toBeCloseTo(350 + deltaX)
+      expect(edge.endPoint.y).toBeCloseTo(216.66666666666663)
+    },
+  )
+})
+
 describe('PolylineEdgeModel rounded rectangle intersections', () => {
   test('keeps the endpoint finite when the terminal segment enters a straight-side region', () => {
     const lf = createLogicFlow()
