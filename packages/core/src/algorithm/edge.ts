@@ -57,9 +57,26 @@ export const isInSegment = (point: Point, start: Point, end: Point) => {
   const { x, y } = point
   const { x: startX, y: startY } = start
   const { x: endX, y: endY } = end
+  const minX = Math.min(startX, endX)
+  const maxX = Math.max(startX, endX)
+  const minY = Math.min(startY, endY)
+  const maxY = Math.max(startY, endY)
+  const scale = Math.max(
+    1,
+    Math.abs(x),
+    Math.abs(y),
+    Math.abs(startX),
+    Math.abs(startY),
+    Math.abs(endX),
+    Math.abs(endY),
+  )
+  const tolerance = Number.EPSILON * scale * 8
+  // 浮点误差可能让顶点交点略微越出包围盒，按坐标量级使用相对容差
   const inBoundingBox =
-    ((x >= startX && x <= endX) || (x <= startX && x >= endX)) &&
-    ((y >= startY && y <= endY) || (y <= startY && y >= endY))
+    x >= minX - tolerance &&
+    x <= maxX + tolerance &&
+    y >= minY - tolerance &&
+    y <= maxY + tolerance
   if (!inBoundingBox) {
     return false
   }
@@ -73,16 +90,6 @@ export const isInSegment = (point: Point, start: Point, end: Point) => {
 
   const cross = deltaX * (y - startY) - deltaY * (x - startX)
   const distanceToLine = Math.abs(cross) / length
-  const scale = Math.max(
-    1,
-    Math.abs(x),
-    Math.abs(y),
-    Math.abs(startX),
-    Math.abs(startY),
-    Math.abs(endX),
-    Math.abs(endY),
-  )
-  const tolerance = Number.EPSILON * scale * 8
 
   return distanceToLine <= tolerance
 }

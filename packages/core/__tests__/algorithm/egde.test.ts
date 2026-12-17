@@ -120,6 +120,17 @@ describe('algorithm/edge', () => {
     expect(isInSegment(point, start, end)).toBeTruthy()
   })
 
+  test('in segment when a vertex intersection rounds outside the bounding box', () => {
+    const start = { x: 350.1, y: 224.10000000000002 }
+    const end = { x: 380.1, y: 274.1 }
+    const k = (end.y - start.y) / (end.x - start.x)
+    const m = (start.x * end.y - end.x * start.y) / (start.x - end.x)
+    const point = { x: 380.1, y: k * 380.1 + m }
+
+    expect(point.y).toBeGreaterThan(end.y)
+    expect(isInSegment(point, start, end)).toBeTruthy()
+  })
+
   test('in segment on vertical and horizontal segments', () => {
     expect(
       isInSegment({ x: 10, y: 5 }, { x: 10, y: 0 }, { x: 10, y: 10 }),

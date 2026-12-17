@@ -61,6 +61,65 @@ describe('PolylineEdgeModel polygon intersections while dragging', () => {
   )
 })
 
+describe('PolylineEdgeModel fractional-coordinate intersections', () => {
+  test.each([30, -30])(
+    'keeps the endpoint on the diamond when dragging by %s onto its bounding-box corner',
+    (deltaX) => {
+      const lf = createLogicFlow()
+      lf.render({
+        nodes: [
+          {
+            id: 'fractional-circle',
+            type: 'circle',
+            x: 350.1,
+            y: 86.1,
+          },
+          {
+            id: 'fractional-diamond',
+            type: 'diamond',
+            x: 350.1,
+            y: 274.1,
+          },
+        ],
+        edges: [
+          {
+            id: 'fractional-edge',
+            type: 'polyline',
+            sourceNodeId: 'fractional-circle',
+            targetNodeId: 'fractional-diamond',
+            sourceAnchorId: 'fractional-circle_2',
+            targetAnchorId: 'fractional-diamond_0',
+            startPoint: { x: 350.1, y: 136.1 },
+            endPoint: { x: 350.1, y: 224.10000000000002 },
+            pointsList: [
+              { x: 350.1, y: 136.1 },
+              { x: 350.1, y: 224.10000000000002 },
+            ],
+          },
+        ],
+      })
+
+      const edge = lf.getEdgeModelById('fractional-edge') as PolylineEdgeModel
+      edge.dragAppendStart()
+      edge.dragAppend(
+        {
+          start: { x: 350.1, y: 136.1 },
+          end: { x: 350.1, y: 224.10000000000002 },
+          startIndex: 0,
+          endIndex: 1,
+          direction: SegmentDirection.VERTICAL,
+          draggable: true,
+        },
+        { x: deltaX, y: 0 },
+      )
+      edge.dragAppendEnd()
+
+      expect(edge.endPoint.x).toBeCloseTo(350.1 + deltaX)
+      expect(edge.endPoint.y).toBeCloseTo(274.1)
+    },
+  )
+})
+
 describe('PolylineEdgeModel rounded rectangle intersections', () => {
   test('keeps the endpoint finite when the terminal segment enters a straight-side region', () => {
     const lf = createLogicFlow()
